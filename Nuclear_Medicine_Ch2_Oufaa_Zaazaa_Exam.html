@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Medicine - Chapter 2 | اوفاا & زعزع</title>
+  <style>
+    :root {
+      --bg-dark: #071318;
+      --bg-card: rgba(11, 29, 36, 0.92);
+      --accent-green: #00e676;
+      --accent-cyan: #00e5ff;
+      --accent-glow: rgba(0, 230, 118, 0.25);
+      --text-main: #e8f5e9;
+      --text-muted: #90a4ae;
+      --correct: #00e676;
+      --wrong: #ff5252;
+      --border: rgba(0, 229, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0, 230, 118, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(0, 229, 255, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(0, 176, 255, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, #040b0e 0%, #07171d 50%, #050f14 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating atomic orbits background */
+    .bg-orbits {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.18;
+    }
+    .orbit {
+      position: absolute;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 28s linear infinite;
+    }
+    .orbit-1 { width: 520px; height: 220px; top: 8%; left: -120px; transform: rotate(25deg); border-color: var(--accent-green); }
+    .orbit-2 { width: 620px; height: 240px; bottom: 5%; right: -160px; transform: rotate(-30deg); animation-duration: 36s; }
+    .orbit-3 { width: 420px; height: 420px; top: 40%; left: 50%; transform: translate(-50%, -50%); border-style: dashed; animation-duration: 60s; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Welcome / Start Screen */
+    #start-screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .start-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.12), inset 0 0 25px rgba(0, 230, 118, 0.05);
+      border-radius: 24px;
+      padding: 45px 30px;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .atom-icon {
+      font-size: 68px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 24px var(--accent-green);
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+      color: #041311;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 6px 20px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .start-card h1 {
+      font-size: 1.9rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .start-card p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    .start-info {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .info-pill {
+      background: rgba(0, 229, 255, 0.09);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    #start-btn {
+      background: linear-gradient(135deg, #00e676, #00b0ff);
+      color: #041311;
+      border: none;
+      padding: 15px 46px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 25px rgba(0, 230, 118, 0.35);
+    }
+
+    #start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 229, 255, 0.45);
+    }
+
+    /* Exam Screen */
+    #exam-screen {
+      display: none;
+      position: relative;
+      z-index: 2;
+      padding-bottom: 60px;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 18, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header-brand {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .stat {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat.correct { color: var(--correct); border-color: rgba(0, 230, 118, 0.3); }
+    .stat.wrong { color: var(--wrong); border-color: rgba(255, 82, 82, 0.3); }
+    .stat.pct { color: var(--accent-cyan); border-color: rgba(0, 229, 255, 0.3); }
+
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .level-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(0, 230, 118, 0.18);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .q-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.25s;
+    }
+
+    .q-card.is-correct {
+      border-color: rgba(0, 230, 118, 0.65);
+    }
+
+    .q-card.is-wrong {
+      border-color: rgba(255, 82, 82, 0.65);
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .q-num {
+      font-weight: 800;
+      color: var(--accent-cyan);
+      font-size: 0.9rem;
+    }
+
+    .q-level {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--accent-green);
+      border: 1px solid rgba(0, 230, 118, 0.25);
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      padding: 12px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.96rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: rgba(0, 229, 255, 0.1);
+      border-color: var(--accent-cyan);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .opt-btn.correct {
+      background: rgba(0, 230, 118, 0.18);
+      border-color: var(--correct);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .opt-btn.correct .opt-letter {
+      background: var(--correct);
+      color: #041311;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(255, 82, 82, 0.18);
+      border-color: var(--wrong);
+      color: #ffebee;
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background: var(--wrong);
+      color: #fff;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(0, 229, 255, 0.08);
+      border-right: 4px solid var(--accent-cyan);
+      direction: rtl;
+      text-align: right;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e0f7fa;
+    }
+
+    .feedback-status {
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .status-ok { color: var(--correct); }
+    .status-no { color: var(--wrong); }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 30px;
+      padding: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    footer strong {
+      color: var(--accent-green);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orbits">
+    <div class="orbit orbit-1"></div>
+    <div class="orbit orbit-2"></div>
+    <div class="orbit orbit-3"></div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen">
+    <div class="start-card">
+      <div class="atom-icon">☢️</div>
+      <div class="brand-badge">اوفاا & زعزع</div>
+      <h1>Nuclear Medicine - Chapter 2</h1>
+      <p>
+        Radioactive Decay<br/>
+        بنك أسئلة تفاعلي كامل (100 سؤال اختيار من متعدد) مع تصحيح فوري وشرح مبسط بالعربي تحت كل سؤال.
+      </p>
+      <div class="start-info">
+        <span class="info-pill">100 سؤال كامل</span>
+        <span class="info-pill">3 مستويات</span>
+        <span class="info-pill">تصحيح وشرح فوري</span>
+      </div>
+      <button id="start-btn" onclick="startExam()">Start Exam</button>
+    </div>
+  </div>
+
+  <!-- Exam Screen -->
+  <div id="exam-screen">
+    <div class="sticky-header">
+      <div class="header-inner">
+        <div class="header-brand">☢️ اوفاا & زعزع | Nuclear Medicine Ch.2</div>
+        <div class="stats-bar">
+          <span class="stat" id="stat-answered">Answered: 0 / 100</span>
+          <span class="stat correct" id="stat-correct">✔ 0</span>
+          <span class="stat wrong" id="stat-wrong">✘ 0</span>
+          <span class="stat pct" id="stat-pct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="level-filters">
+        <button class="filter-btn active" onclick="filterQuestions('ALL', this)">All (100)</button>
+        <button class="filter-btn" onclick="filterQuestions('Level 1', this)">Level 1: Easy (1-30)</button>
+        <button class="filter-btn" onclick="filterQuestions('Level 2', this)">Level 2: Moderate (31-65)</button>
+        <button class="filter-btn" onclick="filterQuestions('Level 3', this)">Level 3: Hard (66-100)</button>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <footer>
+        Designed by <strong>اوفاا & زعزع</strong> — Nuclear Medicine Interactive Quiz
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+  {
+    "num": 1,
+    "level": "Level 1",
+    "q": "Radioactive decay transforms an unstable nucleus into:",
+    "options": [
+      "A less stable one",
+      "A more stable one",
+      "A chemical compound",
+      "An orbital electron"
+    ],
+    "ans": 1,
+    "exp": "الاضمحلال الإشعاعي يحوّل النواة غير المستقرة إلى نواة أكثر استقراراً."
+  },
+  {
+    "num": 2,
+    "level": "Level 1",
+    "q": "Radioactive decay is basically a:",
+    "options": [
+      "Chemical process",
+      "Electrical process",
+      "Nuclear process",
+      "Biological process"
+    ],
+    "ans": 2,
+    "exp": "الاضمحلال الإشعاعي هو في الأساس عملية نووية تحدث داخل النواة."
+  },
+  {
+    "num": 3,
+    "level": "Level 1",
+    "q": "Radioactive decay is caused by:",
+    "options": [
+      "Nuclear instability",
+      "Chemical bonding",
+      "Body temperature",
+      "Atmospheric pressure"
+    ],
+    "ans": 0,
+    "exp": "سببه الرئيسي هو عدم استقرار النواة (Nuclear instability)."
+  },
+  {
+    "num": 4,
+    "level": "Level 1",
+    "q": "Radioactive decay results in conversion of:",
+    "options": [
+      "Energy into mass",
+      "Heat into charge",
+      "Light into sound",
+      "Mass into energy"
+    ],
+    "ans": 3,
+    "exp": "ينتج عنه تحول جزء من الكتلة إلى طاقة وفقاً لمعادلة أينشتاين."
+  },
+  {
+    "num": 5,
+    "level": "Level 1",
+    "q": "The total mass-energy conversion amount is called the:",
+    "options": [
+      "Decay constant",
+      "Transition energy",
+      "Binding factor",
+      "Half-life"
+    ],
+    "ans": 1,
+    "exp": "إجمالي مقدار تحول الكتلة إلى طاقة يُسمى طاقة الانتقال (Transition energy)."
+  },
+  {
+    "num": 6,
+    "level": "Level 1",
+    "q": "Transition energy is designated by the letter:",
+    "options": [
+      "T",
+      "A",
+      "Q",
+      "N"
+    ],
+    "ans": 2,
+    "exp": "يُرمز لطاقة الانتقال بالحرف Q."
+  },
+  {
+    "num": 7,
+    "level": "Level 1",
+    "q": "131I is correctly called a:",
+    "options": [
+      "Radionuclide",
+      "Stable nuclide",
+      "Positron",
+      "Photon"
+    ],
+    "ans": 0,
+    "exp": "اليود 131I يُسمى نظيراً مشعاً أو نويدة مشعة (Radionuclide)."
+  },
+  {
+    "num": 8,
+    "level": "Level 1",
+    "q": "Chemical reactions mainly involve:",
+    "options": [
+      "The nucleus",
+      "Outermost orbital electrons",
+      "Neutrons",
+      "Neutrinos"
+    ],
+    "ans": 1,
+    "exp": "التفاعلات الكيميائية تشمل الإلكترونات في المدارات الخارجية فقط."
+  },
+  {
+    "num": 9,
+    "level": "Level 1",
+    "q": "In beta-minus decay, a neutron is transformed into:",
+    "options": [
+      "A positron only",
+      "Two protons",
+      "An alpha particle",
+      "A proton and an electron"
+    ],
+    "ans": 3,
+    "exp": "في اضمحلال بيتا السالب، يتحول نيوترون داخل النواة إلى بروتون وإلكترون (وجسيم نيوترينو مضاد)."
+  },
+  {
+    "num": 10,
+    "level": "Level 1",
+    "q": "The electron ejected from the nucleus is called a:",
+    "options": [
+      "Beta-minus particle",
+      "Auger electron",
+      "Photon",
+      "Positron"
+    ],
+    "ans": 0,
+    "exp": "الإلكترون المنبعث من النواة يُسمى جسيم بيتا السالب (Beta-minus particle)."
+  },
+  {
+    "num": 11,
+    "level": "Level 1",
+    "q": "Which radionuclide decays solely by beta-minus emission?",
+    "options": [
+      "131I",
+      "133Xe",
+      "32P",
+      "137Cs"
+    ],
+    "ans": 2,
+    "exp": "الفوسفور 32P يضمحل بإصدار بيتا السالب فقط دون أشعة جاما."
+  },
+  {
+    "num": 12,
+    "level": "Level 1",
+    "q": "Which decays by (beta-minus, gamma)?",
+    "options": [
+      "3H",
+      "131I",
+      "14C",
+      "32P"
+    ],
+    "ans": 1,
+    "exp": "اليود 131I يضمحل بإصدار بيتا السالب متبوعاً بأشعة جاما."
+  },
+  {
+    "num": 13,
+    "level": "Level 1",
+    "q": "Gamma rays are emitted with energies that are:",
+    "options": [
+      "Continuous",
+      "Random and unlimited",
+      "Always 0.511 MeV",
+      "Precise and discrete"
+    ],
+    "ans": 3,
+    "exp": "أشعة جاما تنبعث بطاقات محددة ومنفصلة (Discrete)."
+  },
+  {
+    "num": 14,
+    "level": "Level 1",
+    "q": "Beta-minus particles are emitted with energies that are:",
+    "options": [
+      "One fixed value",
+      "Continuously distributed",
+      "Discrete lines only",
+      "Zero"
+    ],
+    "ans": 1,
+    "exp": "جسيمات بيتا السالب تنبعث بطيف متصل وموزع باستمرار من الطاقات."
+  },
+  {
+    "num": 15,
+    "level": "Level 1",
+    "q": "In positron decay, a proton is transformed into:",
+    "options": [
+      "A neutron and a positron",
+      "A neutron and an electron",
+      "Two neutrons",
+      "An alpha particle"
+    ],
+    "ans": 0,
+    "exp": "في اضمحلال البوزيترون، يتحول بروتون إلى نيوترون وبوزيترون."
+  },
+  {
+    "num": 16,
+    "level": "Level 1",
+    "q": "A positron is a:",
+    "options": [
+      "Neutral particle",
+      "Negatively charged proton",
+      "Positively charged electron",
+      "Type of photon"
+    ],
+    "ans": 2,
+    "exp": "البوزيترون هو إلكترون موجب الشحنة (Positively charged electron)."
+  },
+  {
+    "num": 17,
+    "level": "Level 1",
+    "q": "The reaction between a positron and an electron is called:",
+    "options": [
+      "Fission",
+      "Ionization",
+      "Excitation",
+      "Annihilation"
+    ],
+    "ans": 3,
+    "exp": "التفاعل بين البوزيترون والإلكترون يُسمى الفناء (Annihilation)."
+  },
+  {
+    "num": 18,
+    "level": "Level 1",
+    "q": "Each annihilation photon has an energy of:",
+    "options": [
+      "140 keV",
+      "0.511 MeV",
+      "1.022 MeV",
+      "364 keV"
+    ],
+    "ans": 1,
+    "exp": "ينتج عن الفناء فوتونان، طاقة كل منهما 0.511 MeV."
+  },
+  {
+    "num": 19,
+    "level": "Level 1",
+    "q": "The short-lived atom-like pair of positron and electron is:",
+    "options": [
+      "Deuterium",
+      "Neutrino",
+      "Positronium",
+      "Isomer"
+    ],
+    "ans": 2,
+    "exp": "الزوج قصير العمر الشبيه بالذرة المكون من بوزيترون وإلكترون يُسمى بوزيترونيوم (Positronium)."
+  },
+  {
+    "num": 20,
+    "level": "Level 1",
+    "q": "Radioactive decay is described as:",
+    "options": [
+      "Spontaneous",
+      "Fully predictable for each nucleus",
+      "Triggered by chemistry",
+      "Reversible"
+    ],
+    "ans": 0,
+    "exp": "الاضمحلال الإشعاعي عملية تلقائية وعشوائية (Spontaneous)."
+  },
+  {
+    "num": 21,
+    "level": "Level 1",
+    "q": "The SI unit of activity is the:",
+    "options": [
+      "Curie",
+      "Gray",
+      "Sievert",
+      "Becquerel"
+    ],
+    "ans": 3,
+    "exp": "الوحدة الدولية (SI) للنشاط الإشعاعي هي البيكريل (Becquerel)."
+  },
+  {
+    "num": 22,
+    "level": "Level 1",
+    "q": "The traditional unit of activity is the:",
+    "options": [
+      "Becquerel",
+      "Curie",
+      "Rad",
+      "Roentgen"
+    ],
+    "ans": 1,
+    "exp": "الوحدة التقليدية للنشاط الإشعاعي هي الكوري (Curie)."
+  },
+  {
+    "num": 23,
+    "level": "Level 1",
+    "q": "One curie equals:",
+    "options": [
+      "3.7 × 10^6 dps",
+      "2.22 × 10^10 dps",
+      "3.7 × 10^10 dps",
+      "1 dps"
+    ],
+    "ans": 2,
+    "exp": "الكوري الواحد يساوي 3.7 × 10^10 اضمحلال في الثانية (dps)."
+  },
+  {
+    "num": 24,
+    "level": "Level 1",
+    "q": "1 MBq equals:",
+    "options": [
+      "10^6 decays per second",
+      "10^3 decays per second",
+      "10^9 decays per second",
+      "10^6 decays per minute"
+    ],
+    "ans": 0,
+    "exp": "الميجا بيكريل (MBq) يساوي مليون (10^6) اضمحلال في الثانية."
+  },
+  {
+    "num": 25,
+    "level": "Level 1",
+    "q": "1 GBq equals:",
+    "options": [
+      "10^6 per second",
+      "10^9 per second",
+      "10^12 per second",
+      "10^3 per second"
+    ],
+    "ans": 1,
+    "exp": "الجيجا بيكريل (GBq) يساوي مليار (10^9) اضمحلال في الثانية."
+  },
+  {
+    "num": 26,
+    "level": "Level 1",
+    "q": "Half-life is the time for activity to fall to:",
+    "options": [
+      "Zero",
+      "25%",
+      "10%",
+      "50%"
+    ],
+    "ans": 3,
+    "exp": "فترة عمر النصف هي الزمن اللازم لينخفض النشاط الإشعاعي إلى النصف (50%)."
+  },
+  {
+    "num": 27,
+    "level": "Level 1",
+    "q": "With time, the number of radioactive atoms in a sample:",
+    "options": [
+      "Increases",
+      "Stays constant",
+      "Decreases",
+      "Doubles"
+    ],
+    "ans": 2,
+    "exp": "بمرور الوقت يقل عدد الذرات المشعة في العينة لأنها تضمحل."
+  },
+  {
+    "num": 28,
+    "level": "Level 1",
+    "q": "The symbol used for the decay constant is:",
+    "options": [
+      "Lambda (λ)",
+      "Gamma (γ)",
+      "Beta (β)",
+      "Nu (ν)"
+    ],
+    "ans": 0,
+    "exp": "يُرمز لثابت الاضمحلال بالرمز لامبدا (Lambda)."
+  },
+  {
+    "num": 29,
+    "level": "Level 1",
+    "q": "The simplest way to find decay factors is using:",
+    "options": [
+      "A gamma camera",
+      "Tables of decay factors",
+      "A collimator",
+      "A cyclotron"
+    ],
+    "ans": 1,
+    "exp": "أبسط طريقة لإيجاد معاملات الاضمحلال هي استخدام جداول الاضمحلال."
+  },
+  {
+    "num": 30,
+    "level": "Level 1",
+    "q": "The neutrino in the chapter is represented by:",
+    "options": [
+      "The letter Q",
+      "Lambda",
+      "Beta",
+      "The Greek letter nu (ν)"
+    ],
+    "ans": 3,
+    "exp": "يُرمز للنيوترينو بالحرف اليوناني nu (ν)."
+  },
+  {
+    "num": 31,
+    "level": "Level 2",
+    "q": "During radioactive decay a nucleus may emit:",
+    "options": [
+      "Particles only",
+      "Photons only",
+      "Particles, photons, or both",
+      "Neither"
+    ],
+    "ans": 2,
+    "exp": "أثناء الاضمحلال قد تُطلق النواة جسيمات، أو فوتونات، أو كليهما."
+  },
+  {
+    "num": 32,
+    "level": "Level 2",
+    "q": "If all decay products were weighed together, they would weigh:",
+    "options": [
+      "Less than the original atom",
+      "More than the original atom",
+      "Exactly the same",
+      "Twice as much"
+    ],
+    "ans": 0,
+    "exp": "مجموع أوزان النواتج أقل من وزن الذرة الأصلية لأن جزءاً من الكتلة تحول إلى طاقة."
+  },
+  {
+    "num": 33,
+    "level": "Level 2",
+    "q": "In some decay modes, which mass besides nuclear mass is converted to energy?",
+    "options": [
+      "Molecular mass",
+      "Electron mass",
+      "Photon mass",
+      "Water mass"
+    ],
+    "ans": 1,
+    "exp": "في بعض أنواع الاضمحلال تتحول كتلة الإلكترونات بجانب كتلة النواة إلى طاقة."
+  },
+  {
+    "num": 34,
+    "level": "Level 2",
+    "q": "Which is NOT listed as a characteristic property of a radionuclide?",
+    "options": [
+      "Mode of decay",
+      "Transition energy",
+      "Average lifetime",
+      "Chemical reaction rate"
+    ],
+    "ans": 3,
+    "exp": "معدل التفاعل الكيميائي ليس من الخصائص النووية المميزة للنظير المشع."
+  },
+  {
+    "num": 35,
+    "level": "Level 2",
+    "q": "The term radioisotope should strictly be used when:",
+    "options": [
+      "Any nucleus decays",
+      "A compound is injected",
+      "Identifying a radioactive member of an isotopic family",
+      "Describing a photon"
+    ],
+    "ans": 2,
+    "exp": "مصطلح radioisotope يُستخدم بدقة لتحديد عضو مشع ضمن عائلة من النظائر لنفس العنصر."
+  },
+  {
+    "num": 36,
+    "level": "Level 2",
+    "q": "The chemical behavior of a radioactive atom compared with its stable counterpart is:",
+    "options": [
+      "Faster",
+      "The same",
+      "Slower",
+      "Absent"
+    ],
+    "ans": 1,
+    "exp": "السلوك الكيميائي للذرة المشعة هو نفسه تماماً السلوك الكيميائي لنظيرتها المستقرة."
+  },
+  {
+    "num": 37,
+    "level": "Level 2",
+    "q": "Changing the chemical state of a radioactive atom:",
+    "options": [
+      "Does not affect its radioactive characteristics",
+      "Shortens its half-life",
+      "Stops its decay",
+      "Changes its gamma energy"
+    ],
+    "ans": 0,
+    "exp": "تغيير الحالة الكيميائية لا يؤثر إطلاقاً على الخصائص الإشعاعية أو عمر النصف."
+  },
+  {
+    "num": 38,
+    "level": "Level 2",
+    "q": "The independence of chemical and radioactive properties is important for:",
+    "options": [
+      "Shielding design only",
+      "Reactor cooling",
+      "Cyclotron vacuum",
+      "Tracer studies"
+    ],
+    "ans": 3,
+    "exp": "هذا الاستقلال مهم جداً لدراسات المتتبعات (Tracer studies) لضمان سلوك المادة المشعة كالمادة الطبيعية."
+  },
+  {
+    "num": 39,
+    "level": "Level 2",
+    "q": "In beta-minus decay, the released energy is carried as:",
+    "options": [
+      "Chemical energy",
+      "Kinetic energy of the electron and neutrino",
+      "Heat in orbital electrons only",
+      "Mass of a new proton only"
+    ],
+    "ans": 1,
+    "exp": "الطاقة المنطلقة تُحمل على هيئة طاقة حركية يتشاركها الإلكترون والنيوترينو."
+  },
+  {
+    "num": 40,
+    "level": "Level 2",
+    "q": "A gamma ray follows beta-minus decay when the daughter is:",
+    "options": [
+      "In the ground state",
+      "Chemically bonded",
+      "In an excited state",
+      "Stable"
+    ],
+    "ans": 2,
+    "exp": "تنبعث أشعة جاما بعد بيتا إذا كانت النواة الابنة لا تزال في حالة مثارة."
+  },
+  {
+    "num": 41,
+    "level": "Level 2",
+    "q": "An excited daughter nucleus decays:",
+    "options": [
+      "Promptly",
+      "After many years",
+      "Never",
+      "Only by positrons"
+    ],
+    "ans": 0,
+    "exp": "النواة الابنة المثارة تتخلص من طاقتها وتضمحل فوراً (Promptly)."
+  },
+  {
+    "num": 42,
+    "level": "Level 2",
+    "q": "In (beta-minus, gamma) decay, the transition energy between parent and daughter ground state is:",
+    "options": [
+      "Continuous",
+      "Zero",
+      "Different for each atom",
+      "A fixed characteristic value"
+    ],
+    "ans": 3,
+    "exp": "طاقة الانتقال الكلية بين الأم والحالة الأرضية للابنة هي قيمة ثابتة ومميزة."
+  },
+  {
+    "num": 43,
+    "level": "Level 2",
+    "q": "The positronium lifetime is about:",
+    "options": [
+      "10^-3 s",
+      "10^-10 s",
+      "1 s",
+      "10^10 s"
+    ],
+    "ans": 1,
+    "exp": "عمر البوزيترونيوم قصير جداً ويبلغ حوالي 10^-10 ثانية."
+  },
+  {
+    "num": 44,
+    "level": "Level 2",
+    "q": "In positronium, the 'nucleus' is the:",
+    "options": [
+      "Proton",
+      "Neutron",
+      "Positron",
+      "Neutrino"
+    ],
+    "ans": 2,
+    "exp": "في البوزيترونيوم، يلعب البوزيترون دور النواة الموجبة."
+  },
+  {
+    "num": 45,
+    "level": "Level 2",
+    "q": "The two annihilation photons travel:",
+    "options": [
+      "In opposite directions",
+      "In the same direction",
+      "At right angles",
+      "Only toward the nucleus"
+    ],
+    "ans": 0,
+    "exp": "فوتونا الفناء ينطلقان في اتجاهين متعاكسين تماماً (زاوية 180 درجة)."
+  },
+  {
+    "num": 46,
+    "level": "Level 2",
+    "q": "The decay constant is the fraction of atoms:",
+    "options": [
+      "Remaining after one half-life",
+      "Emitting gamma rays only",
+      "Produced in a reactor",
+      "Decaying per unit time over a very short interval"
+    ],
+    "ans": 3,
+    "exp": "ثابت الاضمحلال هو نسبة الذرات التي تضمحل في وحدة الزمن خلال فترة قصيرة جداً."
+  },
+  {
+    "num": 47,
+    "level": "Level 2",
+    "q": "The decay constant is:",
+    "options": [
+      "The same for all radionuclides",
+      "Characteristic for each radionuclide",
+      "Dependent on chemical form",
+      "Equal to the half-life"
+    ],
+    "ans": 1,
+    "exp": "ثابت الاضمحلال قيمة مميزة لكل نظير مشع على حدة."
+  },
+  {
+    "num": 48,
+    "level": "Level 2",
+    "q": "A sample of 1 Bq decays at an average rate of:",
+    "options": [
+      "One per minute",
+      "One per hour",
+      "One per second",
+      "3.7 × 10^10 per second"
+    ],
+    "ans": 2,
+    "exp": "1 بيكريل يعني متوسط اضمحلال واحد في الثانية."
+  },
+  {
+    "num": 49,
+    "level": "Level 2",
+    "q": "One curie in disintegrations per minute is:",
+    "options": [
+      "2.22 × 10^12",
+      "3.7 × 10^10",
+      "2.22 × 10^10",
+      "3.7 × 10^12"
+    ],
+    "ans": 0,
+    "exp": "اضرب 3.7 × 10^10 في 60 ثانية لتحصل على 2.22 × 10^12 اضمحلال في الدقيقة."
+  },
+  {
+    "num": 50,
+    "level": "Level 2",
+    "q": "Typical nuclear medicine activities are in the range:",
+    "options": [
+      "Bq to kBq",
+      "TBq to PBq",
+      "Kilocuries",
+      "MBq to GBq"
+    ],
+    "ans": 3,
+    "exp": "النشاط الإشعاعي المستخدم عادة في الطب النووي يقع في نطاق MBq إلى GBq."
+  },
+  {
+    "num": 51,
+    "level": "Level 2",
+    "q": "The decay factor reflects disappearance of:",
+    "options": [
+      "A constant number of atoms per interval",
+      "A constant fraction of activity per interval",
+      "All atoms at one time",
+      "A rising fraction per interval"
+    ],
+    "ans": 1,
+    "exp": "معامل الاضمحلال يعكس اختفاء نسبة ثابتة (وليس عدداً ثابتاً) من النشاط في كل فترة زمنية."
+  },
+  {
+    "num": 52,
+    "level": "Level 2",
+    "q": "Starting with 1000 atoms and lambda = 0.1 per second, atoms decaying in the first second are about:",
+    "options": [
+      "10",
+      "50",
+      "100",
+      "500"
+    ],
+    "ans": 2,
+    "exp": "1000 × 0.1 = 100 ذرة تقريباً تضمحل في الثانية الأولى."
+  },
+  {
+    "num": 53,
+    "level": "Level 2",
+    "q": "In the same example, atoms remaining after 2 seconds (book's method) are:",
+    "options": [
+      "810",
+      "800",
+      "900",
+      "729"
+    ],
+    "ans": 0,
+    "exp": "بعد الثانية الأولى يتبقى 900، وفي الثانية الثانية يتبقى 90% منهم: 900 × 0.9 = 810 ذرة."
+  },
+  {
+    "num": 54,
+    "level": "Level 2",
+    "q": "In the same example, atoms decaying during the third second are about:",
+    "options": [
+      "100",
+      "90",
+      "73",
+      "81"
+    ],
+    "ans": 3,
+    "exp": "810 × 0.1 = 81 ذرة تقريباً تضمحل في الثانية الثالثة."
+  },
+  {
+    "num": 55,
+    "level": "Level 2",
+    "q": "The initial activity in that example is:",
+    "options": [
+      "10 Bq",
+      "100 Bq",
+      "900 Bq",
+      "1000 Bq"
+    ],
+    "ans": 1,
+    "exp": "النشاط الابتدائي A = λ × N = 0.1 × 1000 = 100 Bq."
+  },
+  {
+    "num": 56,
+    "level": "Level 2",
+    "q": "The 99mTc decay factor at 6 hours is:",
+    "options": [
+      "0.500",
+      "0.250",
+      "0.707",
+      "0.891"
+    ],
+    "ans": 0,
+    "exp": "عمر النصف لـ 99mTc هو 6 ساعات، لذا يتبقى 0.500 (النصف) بعد 6 ساعات."
+  },
+  {
+    "num": 57,
+    "level": "Level 2",
+    "q": "The 99mTc decay factor at 3 hours is:",
+    "options": [
+      "0.794",
+      "0.630",
+      "0.707",
+      "0.561"
+    ],
+    "ans": 2,
+    "exp": "بعد 3 ساعات (نصف عمر نصف) يكون معامل الاضمحلال 0.707."
+  },
+  {
+    "num": 58,
+    "level": "Level 2",
+    "q": "The 99mTc decay factor at 12 hours is:",
+    "options": [
+      "0.500",
+      "0.125",
+      "0.354",
+      "0.250"
+    ],
+    "ans": 3,
+    "exp": "12 ساعة تمثل فترتي عمر نصف، لذا يتبقى الربع (0.250)."
+  },
+  {
+    "num": 59,
+    "level": "Level 2",
+    "q": "Decay tables are available from:",
+    "options": [
+      "Patients",
+      "Vendors of radiopharmaceuticals and instrument makers",
+      "Only nuclear reactors",
+      "Only cyclotron operators"
+    ],
+    "ans": 1,
+    "exp": "جداول الاضمحلال توفرها شركات المستحضرات الصيدلانية الإشعاعية ومصنّعو الأجهزة."
+  },
+  {
+    "num": 60,
+    "level": "Level 2",
+    "q": "Apart from tables, decay factors can be calculated with:",
+    "options": [
+      "Pocket calculators with exponential functions",
+      "A collimator",
+      "A lead shield",
+      "A film badge"
+    ],
+    "ans": 0,
+    "exp": "يمكن حساب معامل الاضمحلال بالآلات الحاسبة المزودة بالدوال الأسية (e^-λt)."
+  },
+  {
+    "num": 61,
+    "level": "Level 2",
+    "q": "Which pair are both pure beta-minus emitters?",
+    "options": [
+      "131I and 3H",
+      "133Xe and 14C",
+      "3H and 14C",
+      "137Cs and 32P"
+    ],
+    "ans": 2,
+    "exp": "التريتيوم 3H والكربون 14C كلاهما يطلق جسيمات بيتا السالبة فقط."
+  },
+  {
+    "num": 62,
+    "level": "Level 2",
+    "q": "Carbon-14 decays by beta-minus emission to:",
+    "options": [
+      "Boron-14",
+      "Carbon-13",
+      "Oxygen-14",
+      "Nitrogen-14"
+    ],
+    "ans": 3,
+    "exp": "يزداد العدد الذري بمقدار 1 عند انبعاث بيتا السالب، فيتحول الكربون-14 إلى نيتروجين-14."
+  },
+  {
+    "num": 63,
+    "level": "Level 2",
+    "q": "Xenon-133 decays to:",
+    "options": [
+      "Iodine-133",
+      "Cesium-133",
+      "Xenon-132",
+      "Barium-137"
+    ],
+    "ans": 1,
+    "exp": "الزينون-133 يضمحل بإصدار بيتا السالب إلى السيزيوم-133."
+  },
+  {
+    "num": 64,
+    "level": "Level 2",
+    "q": "Radionuclide decay generally releases:",
+    "options": [
+      "Energy",
+      "No energy",
+      "Only chemical bonds",
+      "Only water"
+    ],
+    "ans": 0,
+    "exp": "اضمحلال النويدات المشعة يطلق طاقة بصفة عامة."
+  },
+  {
+    "num": 65,
+    "level": "Level 2",
+    "q": "In decay by positron emission, which is ejected with the positron?",
+    "options": [
+      "A proton",
+      "An alpha particle",
+      "A neutrino",
+      "A neutron"
+    ],
+    "ans": 2,
+    "exp": "يُطلق مع البوزيترون جسيم نيوترينو (Neutrino)."
+  },
+  {
+    "num": 66,
+    "level": "Level 3",
+    "q": "Consider: (1) Radioactive decay is basically a nuclear process. (2) Atomic electrons are never involved in any type of decay.",
+    "options": [
+      "Both are true",
+      "1 is true, 2 is false",
+      "1 is false, 2 is true",
+      "Both are false"
+    ],
+    "ans": 1,
+    "exp": "العبارة 1 صحيحة، و2 خاطئة لأن إلكترونات الذرة تشارك في بعض أنواع الاضمحلال مثل الأسر الإلكتروني."
+  },
+  {
+    "num": 67,
+    "level": "Level 3",
+    "q": "(*). The Q value of 14C decay is 0.156 MeV. The maximum kinetic energy of its beta particle is about:",
+    "options": [
+      "0.511 MeV",
+      "0.078 MeV",
+      "1.022 MeV",
+      "0.156 MeV"
+    ],
+    "ans": 3,
+    "exp": "أقصى طاقة حركية لبيتا تساوي قيمة Q نفسها (عندما لا يحمل النيوترينو طاقة)."
+  },
+  {
+    "num": 68,
+    "level": "Level 3",
+    "q": "(*). 133Xe has Q = 0.427 MeV. A beta particle feeds the 0.081 MeV level of 133Cs. Its maximum energy is:",
+    "options": [
+      "0.346 MeV",
+      "0.508 MeV",
+      "0.081 MeV",
+      "0.427 MeV"
+    ],
+    "ans": 0,
+    "exp": "0.427 - 0.081 = 0.346 MeV."
+  },
+  {
+    "num": 69,
+    "level": "Level 3",
+    "q": "(*). In 133Cs, a transition from the 0.161 MeV level to the 0.081 MeV level emits a gamma ray of:",
+    "options": [
+      "0.161 MeV",
+      "0.242 MeV",
+      "0.080 MeV",
+      "0.081 MeV"
+    ],
+    "ans": 2,
+    "exp": "طاقة الفوتون = الفرق بين المستويين = 0.161 - 0.081 = 0.080 MeV."
+  },
+  {
+    "num": 70,
+    "level": "Level 3",
+    "q": "All of these decay by (beta-minus, gamma) EXCEPT:",
+    "options": [
+      "131I",
+      "133Xe",
+      "137Cs",
+      "32P"
+    ],
+    "ans": 3,
+    "exp": "32P يضمحل ببيتا السالب فقط ولا يطلق أشعة جاما."
+  },
+  {
+    "num": 71,
+    "level": "Level 3",
+    "q": "After beta-minus decay, compared with the parent, the daughter has:",
+    "options": [
+      "Atomic number lower by 1, same mass number",
+      "Atomic number higher by 1, same mass number",
+      "Same atomic number, mass number higher by 1",
+      "Both numbers unchanged"
+    ],
+    "ans": 1,
+    "exp": "يزداد العدد الذري بمقدار 1 ويبقى العدد الكتلي كما هو."
+  },
+  {
+    "num": 72,
+    "level": "Level 3",
+    "q": "After positron decay, the daughter has:",
+    "options": [
+      "Atomic number lower by 1, same mass number",
+      "Atomic number higher by 1, same mass number",
+      "Mass number lower by 1, same atomic number",
+      "Atomic number lower by 2, mass number lower by 4"
+    ],
+    "ans": 0,
+    "exp": "في اضمحلال البوزيترون يقل العدد الذري بمقدار 1 ويبقى العدد الكتلي ثابتاً."
+  },
+  {
+    "num": 73,
+    "level": "Level 3",
+    "q": "(*). 131I (Z = 53) decays by beta-minus. The daughter element is:",
+    "options": [
+      "Tellurium (Z = 52)",
+      "Iodine (Z = 53)",
+      "Xenon (Z = 54)",
+      "Cesium (Z = 55)"
+    ],
+    "ans": 2,
+    "exp": "يزداد Z بمقدار 1: 53 + 1 = 54 وهو عنصر الزينون (Xenon)."
+  },
+  {
+    "num": 74,
+    "level": "Level 3",
+    "q": "Which radionuclide and decay mode pairing is WRONG?",
+    "options": [
+      "3H: beta-minus only",
+      "32P: beta-minus only",
+      "137Cs: beta-minus and gamma",
+      "14C: beta-minus and gamma"
+    ],
+    "ans": 3,
+    "exp": "14C يطلق بيتا السالب فقط دون أشعة جاما."
+  },
+  {
+    "num": 75,
+    "level": "Level 3",
+    "q": "A spectrum shows sharp separate energy lines from one radionuclide, plus a smooth spread of energies. Most likely:",
+    "options": [
+      "Lines are beta particles, spread is gamma rays",
+      "Lines are gamma rays, spread is beta particles",
+      "Both come from neutrinos",
+      "Both are gamma rays"
+    ],
+    "ans": 1,
+    "exp": "الخطوط المنفصلة تمثل أشعة جاما، والطيف المتصل يمثل جسيمات بيتا."
+  },
+  {
+    "num": 76,
+    "level": "Level 3",
+    "q": "(*). The total energy of the two photons from one annihilation (at rest) is:",
+    "options": [
+      "1.022 MeV",
+      "0.511 MeV",
+      "0.256 MeV",
+      "2.044 MeV"
+    ],
+    "ans": 0,
+    "exp": "مجموع طاقتي الفوتونين = 0.511 + 0.511 = 1.022 MeV."
+  },
+  {
+    "num": 77,
+    "level": "Level 3",
+    "q": "The correct sequence in positron decay is:",
+    "options": [
+      "Annihilation, positron emission, positronium",
+      "Positronium, positron emission, annihilation",
+      "Positron emission, positronium, annihilation, two photons",
+      "Positron emission, two photons, positronium"
+    ],
+    "ans": 2,
+    "exp": "الترتيب الصحيح: انبعاث البوزيترون، ثم تكون البوزيترونيوم، ثم الفناء، ثم انطلاق الفوتونين."
+  },
+  {
+    "num": 78,
+    "level": "Level 3",
+    "q": "(*). 1 mCi equals:",
+    "options": [
+      "3.7 MBq",
+      "370 MBq",
+      "37 GBq",
+      "37 MBq"
+    ],
+    "ans": 3,
+    "exp": "القاعدة الأساسية: 1 mCi = 37 MBq."
+  },
+  {
+    "num": 79,
+    "level": "Level 3",
+    "q": "(*). An activity of 740 MBq equals:",
+    "options": [
+      "2 mCi",
+      "20 mCi",
+      "27 mCi",
+      "200 mCi"
+    ],
+    "ans": 1,
+    "exp": "740 ÷ 37 = 20 mCi."
+  },
+  {
+    "num": 80,
+    "level": "Level 3",
+    "q": "(*). 1 Ci equals:",
+    "options": [
+      "37 GBq",
+      "37 MBq",
+      "3.7 GBq",
+      "370 GBq"
+    ],
+    "ans": 0,
+    "exp": "1 Ci = 1000 mCi = 37,000 MBq = 37 GBq."
+  },
+  {
+    "num": 81,
+    "level": "Level 3",
+    "q": "(*). After three half-lives, the remaining activity is:",
+    "options": [
+      "33%",
+      "25%",
+      "12.5%",
+      "6.25%"
+    ],
+    "ans": 2,
+    "exp": "(1/2)^3 = 1/8 = 12.5%."
+  },
+  {
+    "num": 82,
+    "level": "Level 3",
+    "q": "(*). A 400 MBq source of 131I (half-life about 8 days) after 24 days has:",
+    "options": [
+      "133 MBq",
+      "100 MBq",
+      "25 MBq",
+      "50 MBq"
+    ],
+    "ans": 3,
+    "exp": "24 يوماً = 3 فترات عمر نصف، لذا يتبقى 400 ÷ 8 = 50 MBq."
+  },
+  {
+    "num": 83,
+    "level": "Level 3",
+    "q": "(*). An 800 MBq sample of 99mTc, after 12 hours, has about:",
+    "options": [
+      "400 MBq",
+      "200 MBq",
+      "100 MBq",
+      "67 MBq"
+    ],
+    "ans": 1,
+    "exp": "12 ساعة = فترتي عمر نصف (6×2)، لذا يتبقى الربع: 800 ÷ 4 = 200 MBq."
+  },
+  {
+    "num": 84,
+    "level": "Level 3",
+    "q": "(*). A 30 mCi dose of 99mTc is kept 3 hours (decay factor 0.707). Remaining activity:",
+    "options": [
+      "21.2 mCi",
+      "15.0 mCi",
+      "23.8 mCi",
+      "42.4 mCi"
+    ],
+    "ans": 0,
+    "exp": "30 × 0.707 = 21.21 mCi."
+  },
+  {
+    "num": 85,
+    "level": "Level 3",
+    "q": "(*). You need 10 mCi of 99mTc two hours from now (factor 0.794). Prepare now:",
+    "options": [
+      "7.9 mCi",
+      "11.2 mCi",
+      "12.6 mCi",
+      "20.0 mCi"
+    ],
+    "ans": 2,
+    "exp": "للرجوع للوراء نقسم على المعامل: 10 ÷ 0.794 ≈ 12.6 mCi."
+  },
+  {
+    "num": 86,
+    "level": "Level 3",
+    "q": "(*). A 99mTc syringe reads 400 MBq now. Two hours ago (factor 0.794) it was about:",
+    "options": [
+      "318 MBq",
+      "450 MBq",
+      "800 MBq",
+      "504 MBq"
+    ],
+    "ans": 3,
+    "exp": "للرجوع للماضي نقسم على المعامل: 400 ÷ 0.794 ≈ 504 MBq."
+  },
+  {
+    "num": 87,
+    "level": "Level 3",
+    "q": "(*). 1000 MBq of 99mTc after 6 h 15 min (use the table) is about:",
+    "options": [
+      "500 MBq",
+      "486 MBq",
+      "472 MBq",
+      "445 MBq"
+    ],
+    "ans": 1,
+    "exp": "بعد 6 ساعات 500 MBq، وبعد 15 دقيقة إضافية (معامل ~0.972) تصبح ≈ 486 MBq."
+  },
+  {
+    "num": 88,
+    "level": "Level 3",
+    "q": "(*). For a half-life of 6 hours, the decay constant is about:",
+    "options": [
+      "0.1155 per hour",
+      "0.167 per hour",
+      "4.16 per hour",
+      "0.693 per hour"
+    ],
+    "ans": 0,
+    "exp": "λ = 0.693 ÷ 6 = 0.1155 في الساعة."
+  },
+  {
+    "num": 89,
+    "level": "Level 3",
+    "q": "(*). If lambda = 0.1 per second, the half-life is about:",
+    "options": [
+      "10 s",
+      "5 s",
+      "6.9 s",
+      "0.069 s"
+    ],
+    "ans": 2,
+    "exp": "T1/2 = 0.693 ÷ 0.1 = 6.93 ثانية."
+  },
+  {
+    "num": 90,
+    "level": "Level 3",
+    "q": "(*). A sample has 1,000,000 radioactive atoms and lambda = 0.01 per second. Its activity is:",
+    "options": [
+      "100 Bq",
+      "1,000 Bq",
+      "100,000 Bq",
+      "10,000 Bq"
+    ],
+    "ans": 3,
+    "exp": "A = λ × N = 0.01 × 1,000,000 = 10,000 Bq."
+  },
+  {
+    "num": 91,
+    "level": "Level 3",
+    "q": "(*). Radionuclide X has a longer half-life than Y. Therefore X has:",
+    "options": [
+      "A larger decay constant",
+      "A smaller decay constant",
+      "The same decay constant",
+      "No decay constant"
+    ],
+    "ans": 1,
+    "exp": "العلاقة عكسية بين عمر النصف وثابت الاضمحلال؛ عمر نصف أطول يعني ثابت اضمحلال أصغر."
+  },
+  {
+    "num": 92,
+    "level": "Level 3",
+    "q": "(*). The book gets 900 atoms after 1 s (lambda = 0.1), but exact exponential decay gives about 905. Why?",
+    "options": [
+      "The 10% rule is an approximation for a short interval; activity falls during that second",
+      "Five atoms are created during the second",
+      "The decay constant doubles during the second",
+      "Neutrinos replace the lost atoms"
+    ],
+    "ans": 0,
+    "exp": "قاعدة الـ 10% تقريب فقط لأن النشاط يتناقص باستمرار خلال نفس الثانية."
+  },
+  {
+    "num": 93,
+    "level": "Level 3",
+    "q": "(*). After five half-lives, the remaining activity is about:",
+    "options": [
+      "20%",
+      "10%",
+      "3.1%",
+      "0.5%"
+    ],
+    "ans": 2,
+    "exp": "(1/2)^5 = 1/32 = 3.125% ≈ 3.1%."
+  },
+  {
+    "num": 94,
+    "level": "Level 3",
+    "q": "Which sentence uses the term radioisotope most correctly?",
+    "options": [
+      "A photon is a radioisotope",
+      "Any compound is a radioisotope",
+      "Positronium is a radioisotope of oxygen",
+      "131I is a radioisotope of iodine"
+    ],
+    "ans": 3,
+    "exp": "الاستخدام الصحيح هو نسبة النظير المشع إلى عنصره: 131I هو نظير مشع لليود."
+  },
+  {
+    "num": 95,
+    "level": "Level 3",
+    "q": "All are true of radioactive iodide compared with stable iodide EXCEPT:",
+    "options": [
+      "It follows the same chemical processes",
+      "Its half-life changes once the thyroid takes it up",
+      "It follows the same physiologic processes",
+      "It can be used as a tracer"
+    ],
+    "ans": 1,
+    "exp": "عمر النصف ثابت فيزيائياً ولا يتغير بدخول المادة للغدة الدرقية."
+  },
+  {
+    "num": 96,
+    "level": "Level 3",
+    "q": "Consider: (1) Gamma ray energies are discrete. (2) In positronium, the electron is the 'nucleus'.",
+    "options": [
+      "1 is true, 2 is false",
+      "1 is false, 2 is true",
+      "Both are true",
+      "Both are false"
+    ],
+    "ans": 0,
+    "exp": "العبارة 1 صحيحة، و2 خاطئة لأن البوزيترون (وليس الإلكترون) هو الذي يلعب دور النواة."
+  },
+  {
+    "num": 97,
+    "level": "Level 3",
+    "q": "The definition of the decay constant specifies a very short time interval so that:",
+    "options": [
+      "The half-life becomes zero",
+      "No atom can decay",
+      "Only a small fraction of atoms decays during it",
+      "All atoms decay during it"
+    ],
+    "ans": 2,
+    "exp": "يُحدد زمن قصير جداً بحيث تضمحل نسبة ضئيلة فقط من الذرات خلالها."
+  },
+  {
+    "num": 98,
+    "level": "Level 3",
+    "q": "(*). An activity of 1 Bq in disintegrations per minute is:",
+    "options": [
+      "1 dpm",
+      "3,600 dpm",
+      "1/60 dpm",
+      "60 dpm"
+    ],
+    "ans": 3,
+    "exp": "1 اضمحلال في الثانية × 60 ثانية = 60 اضمحلال في الدقيقة (dpm)."
+  },
+  {
+    "num": 99,
+    "level": "Level 3",
+    "q": "Which statement about units is WRONG?",
+    "options": [
+      "1 Bq is an average of one decay per second",
+      "1 GBq is 10^6 decays per second",
+      "1 Ci is 3.7 × 10^10 decays per second",
+      "The becquerel is the SI unit"
+    ],
+    "ans": 1,
+    "exp": "العبارة الخاطئة هي أن 1 GBq = 10^6، والصحيح أن 1 GBq = 10^9."
+  },
+  {
+    "num": 100,
+    "level": "Level 3",
+    "q": "(*). At 8 a.m. a 99mTc vial holds 600 MBq. Its activity at 5 p.m. (factor 0.354) is about:",
+    "options": [
+      "212 MBq",
+      "300 MBq",
+      "150 MBq",
+      "238 MBq"
+    ],
+    "ans": 0,
+    "exp": "600 × 0.354 = 212.4 MBq ≈ 212 MBq."
+  }
+];
+    const letters = ['A', 'B', 'C', 'D'];
+    let answeredCount = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    function startExam() {
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('exam-screen').style.display = 'block';
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      questions.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.dataset.level = item.level;
+        card.id = 'q-card-' + idx;
+
+        let optionsHtml = '';
+        item.options.forEach((opt, optIdx) => {
+          optionsHtml += `
+            <button class="opt-btn" id="opt-${idx}-${optIdx}" onclick="checkAnswer(${idx}, ${optIdx})">
+              <span class="opt-letter">${letters[optIdx]}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="q-meta">
+            <span class="q-num">Question ${item.num}</span>
+            <span class="q-level">${item.level}</span>
+          </div>
+          <div class="q-text">${item.q}</div>
+          <div class="options">${optionsHtml}</div>
+          <div class="feedback-box" id="fb-${idx}">
+            <span class="feedback-status" id="fb-status-${idx}"></span>
+            <span>${item.exp}</span>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function checkAnswer(qIdx, selectedIdx) {
+      const item = questions[qIdx];
+      const card = document.getElementById('q-card-' + qIdx);
+      const buttons = card.querySelectorAll('.opt-btn');
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      const fbBox = document.getElementById('fb-' + qIdx);
+      const fbStatus = document.getElementById('fb-status-' + qIdx);
+
+      answeredCount++;
+
+      if (selectedIdx === item.ans) {
+        correctCount++;
+        document.getElementById(`opt-${qIdx}-${selectedIdx}`).classList.add('correct');
+        card.classList.add('is-correct');
+        fbStatus.textContent = '✔ إجابة صحيحة!';
+        fbStatus.className = 'feedback-status status-ok';
+      } else {
+        wrongCount++;
+        document.getElementById(`opt-${qIdx}-${selectedIdx}`).classList.add('wrong');
+        document.getElementById(`opt-${qIdx}-${item.ans}`).classList.add('correct');
+        card.classList.add('is-wrong');
+        fbStatus.textContent = `✘ إجابة خاطئة! الإجابة الصحيحة هي (${letters[item.ans]})`;
+        fbStatus.className = 'feedback-status status-no';
+      }
+
+      fbBox.style.display = 'block';
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-answered').textContent = `Answered: ${answeredCount} / ${questions.length}`;
+      document.getElementById('stat-correct').textContent = `✔ ${correctCount}`;
+      document.getElementById('stat-wrong').textContent = `✘ ${wrongCount}`;
+      const pct = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
+      document.getElementById('stat-pct').textContent = `${pct}%`;
+    }
+
+    function filterQuestions(level, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.q-card').forEach(card => {
+        if (level === 'ALL' || card.dataset.level === level) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
